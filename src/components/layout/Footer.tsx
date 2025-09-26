@@ -1,10 +1,9 @@
-// src/components/layout/Footer.tsx
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-zinc-800/70 bg-zinc-950">
+    <footer className="mt-24 border-t border-zinc-800/70">
       <div className="mx-auto max-w-7xl px-6 py-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-400">
-          © {new Date().getFullYear()} MPM Studios. All rights reserved.
+          © {new Date().getFullYear()} MPM Studios · Mumbai
         </p>
         <nav className="text-sm text-zinc-400">
           <a href="#work" className="hover:text-white">Work</a>

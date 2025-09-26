@@ -1,84 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 
 const LINKS = [
   { id: "work", label: "Work" },
   { id: "services", label: "Services" },
-  { id: "studio", label: "Studio" },   // add the section later
-  { id: "about", label: "About" },     // add the section later
-  { id: "contact", label: "Contact" }, // can be a section or a page
+  { id: "studio", label: "Studio" },   // stub (won't highlight until the section exists)
+  { id: "about", label: "About" },     // stub
+  { id: "contact", label: "Contact" }, // can be a section or a page later
 ];
 
 export default function Nav() {
   const [active, setActive] = useState<string>("");
 
+  // Observe section visibility to set `active`
   useEffect(() => {
     const sections = LINKS
-      .map((l) => document.getElementById(l.id))
-      .filter((el): el is HTMLElement => !!el);
+      .map(l => document.getElementById(l.id))
+      .filter(Boolean) as HTMLElement[];
 
-    if (sections.length === 0) return;
+    if (!sections.length) return;
 
-    // Adjust for sticky header height so a section is considered "active"
-    // slightly before it hits the very top.
-    const observer = new IntersectionObserver(
+    const obs = new IntersectionObserver(
       (entries) => {
-        // Pick the entry that's most visible
-        const visible = entries
-          .filter((e) => e.isIntersecting)
+        // Pick the most visible section near top
+        const topMost = entries
+          .filter(e => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
 
-        if (visible?.target?.id) setActive(visible.target.id);
+        if (topMost?.target?.id) setActive(topMost.target.id);
       },
       {
-        // Root is the viewport
-        root: null,
-        // Trigger when ~40% of a section is visible
-        threshold: [0.4],
-        // Account for the sticky header height (e.g. 80px)
-        rootMargin: "-80px 0px -40% 0px",
+        rootMargin: "-20% 0px -70% 0px", // triggers when section is near top
+        threshold: [0.1, 0.25, 0.5, 0.75],
       }
     );
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    sections.forEach(s => obs.observe(s));
+    return () => obs.disconnect();
   }, []);
 
-  // Optional: smooth-scroll on click (scroll-smooth already does this for anchors,
-  // but this also prevents default page reflow and works even if you later replace <a> with <button>).
-  const handleNavClick = (id: string) => (e: React.MouseEvent) => {
+  const handleClick = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Manually set active instantly (IntersectionObserver will catch up)
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Optimistic highlight so it feels instant
     setActive(id);
+    // Also push hash (optional)
     history.replaceState(null, "", `#${id}`);
   };
 
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <a href="/" className="text-lg font-semibold tracking-tight">
-          MPM Studios
-        </a>
+        <a href="/" className="text-lg font-semibold tracking-tight">MPM Studios</a>
 
         <ul className="flex items-center gap-6 text-sm text-zinc-300">
           {LINKS.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
-                onClick={handleNavClick(id)}
+                onClick={handleClick(id)}
                 className={clsx(
-                  "transition-colors",
-                  active === id ? "text-white" : "hover:text-white"
+                  "transition-colors hover:text-white",
+                  active === id && "text-white"
                 )}
-                aria-current={active === id ? "page" : undefined}
               >
                 {label}
               </a>
             </li>
           ))}
+          <li>
+            <a
+              href="#contact"
+              onClick={handleClick("contact")}
+              className={clsx(
+                "rounded-lg bg-white/10 px-3 py-1.5 text-white hover:bg-white/20",
+                active === "contact" && "bg-white/20"
+              )}
+            >
+              Contact
+            </a>
+          </li>
         </ul>
       </nav>
     </header>
