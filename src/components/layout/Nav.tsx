@@ -1,90 +1,79 @@
 "use client";
-
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 
 const LINKS = [
-  { id: "work", label: "Work" },
-  { id: "services", label: "Services" },
-  { id: "studio", label: "Studio" },   // stub (won't highlight until the section exists)
-  { id: "about", label: "About" },     // stub
-  { id: "contact", label: "Contact" }, // can be a section or a page later
+  { id: "work", label: "Work", href: "#work" },
+  { id: "services", label: "Services", href: "#services" },
+  { id: "studio", label: "Studio", href: "#studio" },
+  { id: "about", label: "About", href: "#about" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ];
 
 export default function Nav() {
   const [active, setActive] = useState<string>("");
 
-  // Observe section visibility to set `active`
+  // Highlight the link for the section that's in view
   useEffect(() => {
-    const sections = LINKS
-      .map(l => document.getElementById(l.id))
-      .filter(Boolean) as HTMLElement[];
-
-    if (!sections.length) return;
-
+    const idsToObserve = LINKS.map(l => l.id);
     const obs = new IntersectionObserver(
       (entries) => {
-        // Pick the most visible section near top
-        const topMost = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (topMost?.target?.id) setActive(topMost.target.id);
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
       },
-      {
-        rootMargin: "-20% 0px -70% 0px", // triggers when section is near top
-        threshold: [0.1, 0.25, 0.5, 0.75],
-      }
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0.01 }
     );
 
-    sections.forEach(s => obs.observe(s));
+    idsToObserve.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+
     return () => obs.disconnect();
   }, []);
 
-  const handleClick = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    const el = document.getElementById(id);
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Optimistic highlight so it feels instant
-    setActive(id);
-    // Also push hash (optional)
-    history.replaceState(null, "", `#${id}`);
-  };
-
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <a href="/" className="text-lg font-semibold tracking-tight">MPM Studios</a>
+    <header
+      className={clsx(
+        // FORCE a dark nav surface so it looks right in both light/dark pages
+        "sticky top-0 z-50",
+        "border-b border-white/10",
+        "bg-[#0b0b0c]/90 text-white backdrop-blur"
+      )}
+    >
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-6 sm:px-8">
+        <a href="#work" className="font-semibold tracking-tight">
+          MPM Studios
+        </a>
 
-        <ul className="flex items-center gap-6 text-sm text-zinc-300">
-          {LINKS.map(({ id, label }) => (
-            <li key={id}>
-              <a
-                href={`#${id}`}
-                onClick={handleClick(id)}
-                className={clsx(
-                  "transition-colors hover:text-white",
-                  active === id && "text-white"
-                )}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a
-              href="#contact"
-              onClick={handleClick("contact")}
-              className={clsx(
-                "rounded-lg bg-white/10 px-3 py-1.5 text-white hover:bg-white/20",
-                active === "contact" && "bg-white/20"
-              )}
-            >
-              Contact
-            </a>
-          </li>
-        </ul>
-      </nav>
+        <nav aria-label="Main">
+          <ul className="flex items-center gap-8 text-sm">
+            {LINKS.map((l) => (
+              <li key={l.id}>
+                <a
+                  href={l.href}
+                  className={clsx(
+                    "relative text-zinc-300 hover:text-white transition-colors",
+                    // underline-on-active
+                    "after:absolute after:-bottom-2 after:left-0 after:h-[2px] after:w-0 after:bg-white after:transition-all after:duration-300",
+                    active === l.id && "text-white after:w-full"
+                  )}
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <a
+          href="#contact"
+          className="rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200"
+        >
+          Book a shoot
+        </a>
+      </div>
     </header>
   );
 }
