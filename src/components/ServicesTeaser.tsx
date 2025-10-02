@@ -33,7 +33,7 @@ const services: Service[] = [
 
 export default function ServicesTeaser() {
   return (
-    <section id="services" className="mx-auto max-w-7xl px-6 py-24">
+   <section id="services" className="mx-auto max-w-7xl px-6 sm:px-8 py-10 sm:py-12">
       <p className="text-xs tracking-[0.3em] text-zinc-400">SERVICES</p>
       <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">What I offer</h2>
       <p className="mt-2 max-w-xl text-zinc-400">

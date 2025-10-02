@@ -1,11 +1,30 @@
+type Props = {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  align?: "left" | "center";
+};
+
 export default function SectionHeader({
-  eyebrow, title, subtitle,
-}: { eyebrow: string; title: string; subtitle?: string }) {
+  eyebrow,
+  title,
+  subtitle,
+  align = "left",
+}: Props) {
+  const alignCls =
+    align === "center" ? "text-center items-center" : "text-left items-start";
+
   return (
-    <div className="mb-10">
-      <div className="text-xs uppercase tracking-[0.2em] text-zinc-400">{eyebrow}</div>
-      <h2 className="mt-2 text-2xl md:text-4xl">{title}</h2>
-      {subtitle && <p className="mt-3 max-w-2xl text-zinc-300">{subtitle}</p>}
-    </div>
+    <header className={`mb-8 flex flex-col ${alignCls}`}>
+      {eyebrow && (
+        <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{title}</h2>
+      {subtitle && (
+        <p className="mt-2 max-w-2xl text-sm text-zinc-400">{subtitle}</p>
+      )}
+    </header>
   );
 }
