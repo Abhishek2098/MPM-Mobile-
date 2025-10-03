@@ -3,10 +3,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "picsum.photos" },
-      { protocol: "https", hostname: "images.unsplash.com" },
-    ],
+    // Simple allow-list — least fussy and works across versions
+    domains: ["images.unsplash.com", "picsum.photos", "res.cloudinary.com"],
   },
 };
 

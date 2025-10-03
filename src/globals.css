@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* optional tiny helper used by sections */
+@layer utilities {
+  .container-x { @apply mx-auto w-full max-w-7xl px-6 sm:px-8; }
+}

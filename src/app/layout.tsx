@@ -1,20 +1,20 @@
 // src/app/layout.tsx
-import type { Metadata } from "next";
 import "./globals.css";
-import Nav from "@/components/layout/Nav";
+import Nav from "../components/layout/Nav";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "MPM Studios",
-  description: "Photography portfolio",
+  description: "Photography portfolio.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-[#0B0B0C] text-zinc-100 antialiased">
-
+      {/* no max-w or mx-auto here */}
+      <body className="bg-zinc-950 text-zinc-100 antialiased">
+        {/* Nav should span full width; it manages its own inner container */}
         <Nav />
-        <main>{children}</main>
+        <main className="min-h-screen">{children}</main>
       </body>
     </html>
   );
