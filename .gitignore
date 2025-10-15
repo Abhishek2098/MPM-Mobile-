@@ -1,8 +1,22 @@
+# Node / Next
 node_modules/
 .next/
 out/
-.turbo/
+dist/
+.cache/
+
+# Env & local DB
 .env
-.env.*
+.env.local
+dev.db
+
+# Prisma
+prisma/*.db-journal
+
+# Logs & OS/editor
+*.log
 .DS_Store
-pnpm-store/
+
+# Build artifacts
+*.tgz
+*.bundle
