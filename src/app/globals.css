@@ -1,159 +1,244 @@
-/* Tailwind v4 entry (replaces old @tailwind directives) */
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-/* …the rest of your variables/layers from earlier… */
-
-
-/* ---------------------------------------------------
-   Design tokens (auto light/dark via system setting)
---------------------------------------------------- */
-:root {
-  /* Light */
-  --bg:            #ffffff;
-  --elev:          #fafafa;
-  --card:          #f6f6f7;
-  --border:        #e5e7eb;
-  --text:          #0b0b0c;
-  --muted:         #6b7280;
-  --muted-2:       #9ca3af;
-  --accent:        #111827; /* outlines/links in light */
-  --cta-bg:        #111111;
-  --cta-fg:        #ffffff;
-  --chip:          #1118270d;
-  --ring:          0 0% 10%;
-}
-
-/* Prefer dark – no class needed */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg:     #0b0b0c;
-    --elev:   #0e0f11;
-    --card:   #111214;
-    --border: #2a2a2a;
-    --text:   #e5e5e5;
-    --muted:  #a1a1aa;
-    --muted-2:#9ca3af;
-    --accent: #ffffff;
-    --cta-bg: #ffffff;
-    --cta-fg: #0b0b0c;
-    --chip:   #ffffff14;
-    --ring:   0 0% 100%;
-  }
-}
-
-/* Optional: force dark if <html> has .dark */
-.dark {
-  --bg:     #0b0b0c;
-  --elev:   #0e0f11;
-  --card:   #111214;
-  --border: #2a2a2a;
-  --text:   #e5e5e5;
-  --muted:  #a1a1aa;
-  --muted-2:#9ca3af;
-  --accent: #ffffff;
-  --cta-bg: #ffffff;
-  --cta-fg: #0b0b0c;
-  --chip:   #ffffff14;
-  --ring:   0 0% 100%;
-}
-
-/* ---------------------------------------------------
-   Base element resets & typography
---------------------------------------------------- */
+/* --------------------
+   Base (global resets)
+   -------------------- */
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    @apply antialiased;
+  :root{
+    --spacing: 1rem;
+    --surface: #0B0B0C;
+    --accent: 28 96% 62%; /* nav underline hue */
   }
 
-  /* Type scale tuned for our layout */
-  h1 { @apply font-semibold tracking-tight; font-size: clamp(2rem, 5vw, 4.25rem); line-height: 1.1; }
-  h2 { @apply font-semibold tracking-tight; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; }
-  h3 { @apply font-semibold; font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.2; }
+  html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
 
-  p  { line-height: 1.6; color: var(--muted); }
-  small, .muted { color: var(--muted-2); }
+  /* Color is set from layout, but keep a fallback */
+  body{
+    background-color: var(--surface);
+  }
 
-  a { color: inherit; text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  /* Media defaults to avoid layout shifts / overflow */
+  img, picture, video, canvas, svg {
+    display:block;
+    max-width:100%;
+    height:auto;
+  }
 
-  hr { border: none; border-top: 1px solid var(--border); }
-
-  img, video { @apply block max-w-full h-auto; }
+  /* Form elements inherit font styles */
+  input, button, textarea, select { font: inherit; }
 }
 
-/* ---------------------------------------------------
-   Reusable components (Tailwind + CSS vars)
---------------------------------------------------- */
-@layer components {
-  /* max-width container used across sections */
-  .container-x { @apply mx-auto w-full max-w-7xl px-6 sm:px-8; }
+/* --------------------
+   Layout primitives
+   -------------------- */
 
-  /* section spacing rhythm */
-  .section-pad { @apply py-24; }
-  .section-gap  { @apply pt-24 scroll-mt-24; }
+/* Global content container: use this on <main> (already in your layout) */
+.site-container { @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6; }
 
-  /* Cards */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    @apply rounded-2xl;
-  }
-  .card-soft {
-    background: color-mix(in oklab, var(--card) 85%, transparent);
-    border: 1px solid var(--border);
-    @apply rounded-xl;
-  }
-  .shadow-soft { box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-
-  /* Buttons */
-  .btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm transition-colors duration-200; }
-  .btn-primary {
-    background: var(--cta-bg);
-    color: var(--cta-fg);
-  }
-  .btn-primary:hover { filter: brightness(0.92); }
-  .btn-ghost {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: inherit;
-  }
-  .btn-ghost:hover { background: var(--chip); }
-
-  /* Chips (nav, filters) */
-  .chip { background: var(--chip); border: 1px solid var(--border); @apply rounded-full px-3 py-1 text-xs; }
-
-  /* Inputs */
-  .field {
-    background: var(--elev);
-    border: 1px solid var(--border);
-    color: var(--text);
-    @apply w-full rounded-lg px-3 py-2 text-sm outline-none transition-shadow;
-  }
-  .field::placeholder { color: var(--muted-2); }
-  .field:focus { box-shadow: 0 0 0 3px hsl(var(--ring) / .18); border-color: hsl(var(--ring) / .35); }
-
-  /* Sticky nav surface */
-  .nav-surface {
-    background: color-mix(in oklab, var(--bg) 78%, transparent);
-    border-bottom: 1px solid var(--border);
-    @apply sticky top-0 z-50 backdrop-blur;
-  }
-
-  /* Media helpers */
-  .img-cover { @apply w-full h-full object-cover; }
+/* Standard vertical rhythm for sections */
+.section { padding-top: 3rem; padding-bottom: 3rem; }       /* ~ py-12 */
+@media (min-width:768px){
+  .section { padding-top: 4rem; padding-bottom: 4rem; }     /* ~ py-16 */
 }
 
-/* ---------------------------------------------------
-   Small utilities we reuse
---------------------------------------------------- */
-@layer utilities {
-  .eyebrow { @apply text-[11px] tracking-[0.22em] uppercase text-zinc-400; }
-  .lead    { @apply text-zinc-300; }
-  .ring-focus { box-shadow: 0 0 0 3px hsl(var(--ring) / .22); }
+/* Sticky header offset for in-page anchors */
+:where(section[id]) { scroll-margin-top: 56px; }
+@media (min-width:768px){
+  :where(section[id]) { scroll-margin-top: 64px; }
+}
+
+/* Allow nice crops on gallery rows without horizontal scrollbars */
+.overflow-x-clip { overflow-x: clip; }
+
+/* Quick card surface used across the site (testimonials, etc.) */
+.card { @apply rounded-xl border border-white/10 bg-white/5; }
+
+/* --------------------
+   Typography helpers
+   -------------------- */
+.section-eyebrow { @apply text-xs tracking-[0.2em] uppercase text-zinc-400; }
+.section-title   { @apply text-2xl md:text-3xl font-semibold tracking-tight; }
+.section-subtitle{ @apply text-sm md:text-base text-zinc-400; }
+
+/* --------------------
+   Forms
+   -------------------- */
+label { @apply text-xs text-zinc-400; }
+
+input, select, textarea {
+  @apply w-full rounded-md bg-white/5 border border-white/10
+         text-zinc-100 placeholder:text-zinc-500
+         focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/20;
+}
+
+/* --------------------
+   Links / transitions
+   -------------------- */
+a, button {
+  transition: color .2s ease, background-color .2s ease,
+              border-color .2s ease, opacity .2s ease, transform .2s ease;
+}
+
+/* --------------------
+   Nav underline accent
+   (underline ONLY when active; hover just whitens text)
+   -------------------- */
+.nav-link{
+  position:relative;
+  display:inline-flex; align-items:center;
+  height:2.25rem;            /* h-9 */
+  padding:0 0.5rem;          /* px-2 */
+  font-size:.875rem;         /* text-sm */
+}
+
+.nav-underline{
+  pointer-events:none;
+  position:absolute; left:.5rem; right:.5rem; bottom:-6px;
+  height:2px; border-radius:2px;
+  background: linear-gradient(90deg, hsl(var(--accent)), #fff 70%);
+  opacity:0; transform:scaleX(0); transform-origin:left;
+  transition: transform .25s ease, opacity .25s ease;
+}
+
+/* Active link drives the underline */
+.nav-link.is-active { color:#fff; }
+.nav-link.is-active .nav-underline { opacity:1; transform:scaleX(1); }
+
+/* Hover only changes text color (no underline on hover) */
+.nav-link:hover { color:#fff; }
+
+/* --------------------
+   Optional: thin scrollbar (desktop)
+   -------------------- */
+@media (hover:hover){
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background:#2a2a2b; border-radius:8px; border:2px solid #0B0B0C; }
+  ::-webkit-scrollbar-track{ background:#0B0B0C; }
+}
+
+
+/* Ensure hero heading keeps the intended look */
+#hero h1{
+  letter-spacing:-0.02em;
+  font-weight:600;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+
+
+/* === Type & Contrast pass (append-only) === */
+
+/* 1) Body copy line-height (site-wide) */
+@layer base {
+  body { line-height: 1.6; }
+}
+
+/* 2) Lighten body text (scope to main content only; exclude nav/hero) */
+main :where(p, li, figcaption) {
+  /* zinc-300 */
+  color: rgb(212 212 216 / 1);
+}
+
+/* 3) Clearer heading scale (do NOT touch Hero) */
+:where(section:not(#hero)) h2 {
+  /* ~text-3xl -> 4xl equivalent with clamp for responsiveness */
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-size: clamp(1.5rem, 2.3vw + 1rem, 2.25rem);
+  line-height: 1.2;
+}
+
+:where(section:not(#hero)) h3 {
+  /* one clear step below h2 */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.25rem, 1.6vw + 0.9rem, 1.5rem);
+  line-height: 1.3;
+}
+
+/* Keep lists readable when they wrap */
+main ul, main ol { padding-left: 1.1em; }
+
+/* Small print (captions, meta) stays subtle */
+main :where(figcaption, small) {
+  color: rgb(161 161 170 / 1); /* zinc-400 */
+  line-height: 1.5;
+}
+
+
+/* === Contact polish (append-only) === */
+#contact form { display: grid; gap: 1rem; }
+
+@media (min-width: 640px){
+  #contact form .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
+
+/* Fields: size, spacing, contrast */
+#contact input,
+#contact select,
+#contact textarea{
+  min-height: 44px;
+  padding: 0.6rem 0.875rem;
+  border-radius: 0.5rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: #fff;
+  transition: box-shadow .2s, border-color .2s, background-color .2s;
+}
+
+/* === Contact polish (scoped, non-destructive) === */
+/* Only affects a form that has class="contact-form" */
+#contact .contact-form { display: grid; gap: 1rem; }
+
+/* Optional two-column group (Name/Email etc.) on sm+ */
+@media (min-width: 640px){
+  #contact .contact-form .two-col{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Accessibility: bigger tap targets without changing your padding/colors */
+#contact .contact-form :is(input,select,textarea){
+  min-height: 44px; /* does not touch bg, border, radius, colors */
+}
+
+/* Softer placeholders only */
+#contact .contact-form :is(input,textarea)::placeholder{
+  color: rgba(212,212,216,0.65); /* light zinc */
+}
+
+/* Focus ring only (keeps your border/bg untouched) */
+#contact .contact-form :is(input,select,textarea):focus{
+  outline: 2px solid rgba(255,255,255,0.22);
+  outline-offset: 2px;
+}
+
+/* Submit button usability only */
+#contact .contact-form [type="submit"]{
+  min-height: 44px;
+}
+#contact .contact-form[data-loading="true"] [type="submit"]{
+  opacity: .75;
+  pointer-events: none;
+}
+
+
+
+/* Ask the browser to render built-in controls (incl. date picker) in dark */
+:root { color-scheme: dark; }
+
+/* Extra hint for just the form controls */
+input, select, textarea { color-scheme: dark; }
+
+/* Make the calendar icon fit dark UI in WebKit/Blink */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(.8);
 }

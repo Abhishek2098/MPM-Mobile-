@@ -1,68 +1,67 @@
+// StudioSection.tsx
 import Image from "next/image";
+import SectionHeader from "@/components/SectionHeader";
 
 export default function StudioSection() {
   return (
-    <section id="studio" className="mx-auto max-w-7xl px-6 sm:px-8 py-10 sm:py-12">
-      <header className="mb-8">
-        <p className="text-xs tracking-[0.2em] text-zinc-400 uppercase">Studio</p>
-        <h2 className="mt-2 text-3xl sm:text-4xl font-semibold">Behind the lens</h2>
-        <p className="mt-3 max-w-2xl text-zinc-400">
-          Minimal gear, natural light, and an eye for timing. MPM Studios focuses on
-          clean, story-driven imagery for brands and people.
-        </p>
-      </header>
+    // no outer container/padding here
+    <div className="space-y-6 md:space-y-8">
+      <SectionHeader
+        eyebrow="Studio"
+        title="Behind the lens"
+        subtitle="Minimal gear, natural light, and an eye for timing. MPM Studios focuses on clean, story-driven imagery for brands and people."
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        
-        {/* Portrait / studio shot */}
-        <div className="group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/30">
-          <Image
-            src="https://picsum.photos/seed/studio/1200/1500"
-            alt="Studio portrait"
-            width={1200}
-            height={1500}
-            className="aspect-[4/5] w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
-            sizes="(min-width: 768px) 50vw, 100vw"
-          />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-start">
+        {/* Big image */}
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+          <div className="relative aspect-[4/5]">
+            <Image
+              src="https://picsum.photos/seed/studio/1600/2000"
+              alt="Studio preview"
+              fill
+              className="object-cover"
+              sizes="(max-width:1024px) 100vw, 50vw"
+              priority={false}
+            />
+          </div>
         </div>
 
-        {/* Copy / quick facts */}
-        <div className="space-y-6">
-          <p className="text-zinc-300 leading-relaxed">
-            
+        {/* Copy + facts */}
+        <div className="space-y-6 md:space-y-8">
+          <p className="text-sm md:text-base leading-relaxed text-zinc-300">
             I keep sets small and nimble—whether on location or in-studio—so we can
-            move fast and keep things real. From pre-production to final edits,
-            the process is designed to be smooth and collaborative.
+            move fast and keep things real. From pre-production to final edits, the
+            process is designed to be smooth and collaborative.
           </p>
 
-          <dl className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
-              <dt className="text-xs uppercase tracking-wider text-zinc-400">Turnaround</dt>
-              <dd className="mt-1 text-lg">3–5 days</dd>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-xs text-zinc-400">Turnaround</p>
+              <p className="mt-1 text-sm">3–5 days</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
-              <dt className="text-xs uppercase tracking-wider text-zinc-400">Deliverables</dt>
-              <dd className="mt-1 text-lg">Web + Print</dd>
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-xs text-zinc-400">Deliverables</p>
+              <p className="mt-1 text-sm">Web + Print</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
-              <dt className="text-xs uppercase tracking-wider text-zinc-400">Location</dt>
-              <dd className="mt-1 text-lg">Bengaluru • Travel</dd>
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-xs text-zinc-400">Location</p>
+              <p className="mt-1 text-sm">Bengaluru · Travel</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
-              <dt className="text-xs uppercase tracking-wider text-zinc-400">Availability</dt>
-              <dd className="mt-1 text-lg">Weekdays</dd>
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-xs text-zinc-400">Availability</p>
+              <p className="mt-1 text-sm">Weekdays</p>
             </div>
-          </dl>
+          </div>
 
           <a
-          href="#contact"
-          className="inline-flex items-center rounded-lg bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-200 transition-colors"
-        >
-          Book a shoot →
-        </a>
-
+            href="#contact"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-4 text-sm hover:bg-white/10"
+          >
+            Book a shoot →
+          </a>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

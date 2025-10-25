@@ -3,6 +3,7 @@ type Props = {
   title: string;
   subtitle?: string;
   align?: "left" | "center";
+  className?: string;
 };
 
 export default function SectionHeader({
@@ -10,21 +11,20 @@ export default function SectionHeader({
   title,
   subtitle,
   align = "left",
+  className,
 }: Props) {
-  const alignCls =
-    align === "center" ? "text-center items-center" : "text-left items-start";
-
+  const alignCls = align === "center" ? "text-center" : "text-left";
   return (
-    <header className={`mb-8 flex flex-col ${alignCls}`}>
-      {eyebrow && (
-        <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{title}</h2>
-      {subtitle && (
-        <p className="mt-2 max-w-2xl text-sm text-zinc-400">{subtitle}</p>
-      )}
-    </header>
+    <div className={`mb-6 md:mb-8 ${alignCls} ${className ?? ""}`}>
+      {eyebrow ? (
+        <p className="text-[11px] uppercase tracking-[.22em] text-zinc-400">{eyebrow}</p>
+      ) : null}
+      <h2 className="display display-title mt-1 text-2xl md:text-3xl font-semibold">
+        {title}
+      </h2>
+      {subtitle ? (
+        <p className="mt-2 text-sm md:text-base text-zinc-400">{subtitle}</p>
+      ) : null}
+    </div>
   );
 }

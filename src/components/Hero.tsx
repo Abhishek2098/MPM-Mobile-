@@ -1,30 +1,32 @@
 export default function Hero() {
   return (
-    <section id="hero" className="mx-auto max-w-7xl px-6 pt-10 sm:px-8">
-      <h1 className="text-left text-balance max-w-[22ch] text-5xl font-semibold leading-[1.06] tracking-tight sm:text-7xl">
-        Timeless photography with a cinematic eye.
-      </h1>
+    <section id="hero" className="section overflow-x-clip">
+      <div className="max-w-2xl">
+        <h1 className="display display-title text-4xl md:text-6xl leading-tight">
+          Timeless photography{" "}
+          <br className="hidden md:block" />
+          with a cinematic touch
+        </h1>
 
-      <p className="mt-4 text-zinc-400">
-        Weddings • Portraits • Editorial • Product
-      </p>
+        <p className="mt-3 text-sm md:text-base text-zinc-400">
+          Weddings • Portraits • Editorial
+        </p>
 
-      <div className="mt-8 flex gap-3">
-        <a
-          href="#contact"
-          className="inline-flex items-center rounded-lg bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-200 transition-colors"
-        >
-          Book a shoot
-        </a>
-        <a
-          href="#work"
-          className="inline-flex items-center rounded-lg border border-white/15 px-4 py-2 text-sm text-white hover:bg-white/10 transition-colors"
-        >
-          View Work
-        </a>
+        <div className="mt-6 flex items-center gap-3">
+          <a
+            href="#portfolio"
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-4 text-sm hover:bg-white/10"
+          >
+            See portfolio
+          </a>
+          <a
+            href="#contact"
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-white px-4 text-sm font-medium text-zinc-900 hover:bg-zinc-100"
+          >
+            Book a shoot
+          </a>
+        </div>
       </div>
-
-      <p className="mt-6 text-xs text-zinc-500">Mumbai • 85mm • 2024</p>
     </section>
   );
 }
