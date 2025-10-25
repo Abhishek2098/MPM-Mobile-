@@ -1,31 +1,51 @@
-export default function AdminLoginPage() {
-  return (
-    <main className="site-container py-12">
-      <h1 className="text-2xl font-semibold">Admin login</h1>
-      <p className="text-zinc-400 mt-2">Enter the admin password to continue.</p>
+"use client";
 
-      <form
-        action="/admin/login/action"
-        method="POST"
-        className="mt-6 max-w-sm space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-      >
-        <label className="block text-[11px] uppercase tracking-[.18em] text-zinc-400" htmlFor="password">
-          Password
-        </label>
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+
+export default function AdminLogin() {
+  const [pw, setPw] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const next = useSearchParams().get("next") || "/admin";
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password: pw }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) throw new Error(data?.error || "Login failed");
+      router.replace(next);
+    } catch (err: any) {
+      alert(err?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-md py-10">
+      <h1 className="text-2xl font-semibold mb-4">Admin login</h1>
+      <form onSubmit={submit} className="space-y-3">
         <input
-          id="password"
-          name="password"
           type="password"
-          className="h-11 w-full rounded-lg border border-white/10 bg-white/5 px-3 outline-none focus:border-white/20"
-          required
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          className="input w-full"
+          placeholder="Password"
         />
         <button
-          type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-white px-5 text-sm font-medium text-zinc-900 hover:bg-zinc-100"
+          disabled={loading}
+          className="rounded-lg bg-white text-zinc-900 px-4 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-50"
         >
-          Sign in
+          {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
-    </main>
+    </div>
   );
 }

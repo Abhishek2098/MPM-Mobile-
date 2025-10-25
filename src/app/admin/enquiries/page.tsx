@@ -1,8 +1,15 @@
 // src/app/admin/enquiries/page.tsx
 import { prisma } from "@/lib/prisma";
 import { format } from "date-fns";
+import { requireAdmin } from "@/lib/requireAdminServer";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export default async function AdminEnquiriesPage() {
+  // Redirects to /admin/login if missing/invalid admin cookie
+  await requireAdmin("/admin/enquiries");
+
   const items = await prisma.enquiry.findMany({
     orderBy: { createdAt: "desc" },
     take: 200,
@@ -39,7 +46,9 @@ export default async function AdminEnquiriesPage() {
                   </td>
                   <td className="px-3 py-2">{e.name}</td>
                   <td className="px-3 py-2">
-                    <a href={`mailto:${e.email}`} className="hover:underline">{e.email}</a>
+                    <a href={`mailto:${e.email}`} className="hover:underline">
+                      {e.email}
+                    </a>
                   </td>
                   <td className="px-3 py-2">{e.phone || "-"}</td>
                   <td className="px-3 py-2">{e.service || "-"}</td>

@@ -81,7 +81,7 @@ model Image {
   category   Category @relation(fields: [categoryId], references: [id])
   createdAt  DateTime @default(now())
 
-  // NEW (optional but useful)
+  // NEW (optional but useful )
   publicId   String?   // cloudinary public_id
   format     String?   // e.g. "jpg","png"
   width      Int?
@@ -108,4 +108,43 @@ model ClientAlbumShare {
   expiresAt   DateTime?
   canDownload Boolean  @default(true)
   createdAt   DateTime @default(now())
+}
+
+model Album {
+  id            String   @id @default(cuid())
+  name          String
+  driveFolderId String   // e.g. "1AbCDeF..." or extracted from a share URL
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  shares        Share[]
+}
+
+model Share {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  albumId   String
+  album     Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+
+  // 👇 add this line
+  customerOtps CustomerOtp[] @relation(name: "ShareToOtps")
+}
+
+model CustomerOtp {
+  id        String   @id @default(cuid())
+  email     String
+  code      String
+  shareId   String
+  share     Share    @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  usedAt    DateTime?
+}
+
+  shareId String
+  // 👇 match the relation name on both sides
+  share   Share    @relation(name: "ShareToOtps", fields: [shareId], references: [id], onDelete: Cascade)
+
+  @@index([email, shareId])
 }

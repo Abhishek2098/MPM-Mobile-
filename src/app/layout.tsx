@@ -6,7 +6,7 @@ import { Playfair_Display, Inter } from "next/font/google";
 import { cookies } from "next/headers";
 import { BannerProvider, StatusBanner } from "@/components/ui/status-banner";
 
-const display = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"] });
+const display = Playfair_Display({ subsets: ["latin"], weight: ["600","700"] });
 const sans = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -15,9 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Next 15 requires awaiting cookies()
-  const cookieStore = await cookies();
-  const isAdmin = Boolean(cookieStore.get("admin_session")?.value);
+  const isAdmin = Boolean((await cookies()).get("admin_session")?.value);
 
   return (
     <html lang="en" className="scroll-smooth">
@@ -35,9 +33,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <rect width="100%" height="100%" filter="url(#mpm-grain)" />
           </svg>
 
-          {/* Tag so admin layout can hide this whole site header */}
+          {/* Public site header → we mark it so admin pages can hide it */}
           <header
-            data-site-header
+            data-public-nav
             className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0B0B0C]/80 backdrop-blur"
           >
             <div className="mx-auto w-full max-w-screen-xl px-4 sm:px-6">
@@ -49,10 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </main>
 
-          {/* expose display font class to use on headings */}
           <style>{`.display { font-family: ${display.style.fontFamily}; }`}</style>
-
-          {/* Global status banner (toast) */}
           <StatusBanner />
         </BannerProvider>
       </body>

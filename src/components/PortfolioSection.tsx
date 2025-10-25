@@ -3,7 +3,7 @@ import SectionHeader from "@/components/SectionHeader";
 import { prisma } from "@/lib/prisma";
 import PortfolioClient from "./PortfolioClient";
 
-export const revalidate = 0;
+export const revalidate = 0; // always reflect latest admin changes
 
 type CatRow = {
   id: string;
@@ -13,35 +13,27 @@ type CatRow = {
 };
 
 export default async function PortfolioSection() {
+  // --- Load categories (supports Photo or Image schema) ---
   let cats: CatRow[] = [];
-  let uses: "photo" | "image" = "photo";
+  let uses = "photo" as "photo" | "image";
 
   try {
-    // Try Photo schema
+    // Photo shape
     cats = (await prisma.category.findMany({
       orderBy: { order: "asc" },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        _count: { select: { photos: true } },
-      },
+      include: { _count: { select: { photos: true } } },
     })) as any;
     uses = "photo";
   } catch {
-    // Fall back to Image schema
+    // Image shape
     cats = (await prisma.category.findMany({
       orderBy: { order: "asc" },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        _count: { select: { images: true } },
-      },
+      include: { _count: { select: { images: true } } },
     })) as any;
     uses = "image";
   }
 
+  // --- Load media items (normalized) ---
   type Item = {
     id: string;
     url: string;
@@ -54,12 +46,7 @@ export default async function PortfolioSection() {
   if (uses === "photo") {
     const rows = await prisma.photo.findMany({
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-      select: {
-        id: true,
-        url: true,
-        title: true,
-        category: { select: { slug: true, name: true } },
-      },
+      include: { category: { select: { slug: true, name: true } } },
     });
     items = rows.map((r) => ({
       id: r.id,
@@ -71,12 +58,7 @@ export default async function PortfolioSection() {
   } else {
     const rows = await prisma.image.findMany({
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-      select: {
-        id: true,
-        url: true,
-        alt: true,
-        category: { select: { slug: true, name: true } },
-      },
+      include: { category: { select: { slug: true, name: true } } },
     });
     items = rows.map((r) => ({
       id: r.id,

@@ -1,97 +1,114 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useRef, useState } from "react";
 
-type BannerKind = "success" | "error" | "info";
-type Banner = { key: string; type: BannerKind; message: string };
+type Variant = "info" | "success" | "error";
+
+type ShowArg =
+  | string
+  | {
+      message: string;
+      type?: Variant;
+    };
+
+type ShowOpts = {
+  /** ms; default 2500 for success, 3500 otherwise */
+  duration?: number;
+};
 
 type Ctx = {
-  items: Banner[];
-  show: (opts: { type: BannerKind; message: string; key?: string; timeoutMs?: number }) => void;
-  hide: (key: string) => void;
+  show: (arg: ShowArg, opts?: ShowOpts) => void;
+  hide: () => void;
 };
 
 const BannerCtx = createContext<Ctx | null>(null);
 
-export function BannerProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Banner[]>([]);
-
-  const show: Ctx["show"] = useCallback(({ type, message, key, timeoutMs = 2500 }) => {
-    const k = key ?? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    setItems((prev) => [...prev.filter((b) => b.key !== k), { key: k, type, message }]);
-    if (timeoutMs > 0) {
-      setTimeout(() => setItems((prev) => prev.filter((b) => b.key !== k)), timeoutMs);
-    }
-  }, []);
-
-  const hide: Ctx["hide"] = useCallback((key: string) => {
-    setItems((prev) => prev.filter((b) => b.key !== key));
-  }, []);
-
-  const value = useMemo<Ctx>(() => ({ items, show, hide }), [items, show, hide]);
-
-  return <BannerCtx.Provider value={value}>{children}</BannerCtx.Provider>;
-}
-
+/** Hook */
 export function useStatusBanner() {
   const ctx = useContext(BannerCtx);
   if (!ctx) throw new Error("useStatusBanner must be used inside <BannerProvider>");
-  return { show: ctx.show, hide: ctx.hide };
+  return ctx;
 }
 
-/** Visual renderer — place once (e.g., in layout) */
-export function StatusBanner() {
-  const ctx = useContext(BannerCtx);
-  if (!ctx) return null;
-  const { items, hide } = ctx;
+/** Provider (renders the banner internally) */
+export function BannerProvider({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState<string>("");
+  const [variant, setVariant] = useState<Variant>("info");
+  const timerRef = useRef<number | null>(null);
+
+  function hide() {
+    setOpen(false);
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }
+
+  function show(arg: ShowArg, opts?: ShowOpts) {
+    const msg = typeof arg === "string" ? arg : arg.message;
+    const v: Variant = typeof arg === "string" ? "info" : arg.type ?? "info";
+    const dur =
+      typeof opts?.duration === "number" ? opts.duration : v === "success" ? 2500 : 3500;
+
+    setMessage(msg);
+    setVariant(v);
+    setOpen(true);
+
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setOpen(false), dur) as unknown as number;
+  }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[9999] flex justify-center px-3">
-      <div className="flex w-full max-w-xl flex-col gap-2">
-        {items.map((b) => (
-          <div
-            key={b.key}
-            className={[
-              "pointer-events-auto rounded-xl border px-4 py-3 shadow-lg ring-1 backdrop-blur-md",
-              b.type === "success" &&
-                "bg-emerald-500/10 border-emerald-400/30 ring-emerald-400/20 text-emerald-100",
-              b.type === "error" &&
-                "bg-red-500/10 border-red-400/30 ring-red-400/20 text-red-100",
-              b.type === "info" && "bg-white/10 border-white/20 ring-white/10 text-white",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+    <BannerCtx.Provider value={{ show, hide }}>
+      {children}
+      <StatusBanner open={open} message={message} variant={variant} onClose={hide} />
+    </BannerCtx.Provider>
+  );
+}
+
+/** Presentational component (string props only) */
+export function StatusBanner({
+  open,
+  message,
+  variant,
+  onClose,
+}: {
+  open: boolean;
+  message: string;
+  variant: Variant;
+  onClose?: () => void;
+}) {
+  return (
+    <div
+      aria-live="polite"
+      className={[
+        "fixed left-1/2 top-3 z-[100] -translate-x-1/2",
+        "transition-all duration-200",
+        open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-3 pointer-events-none",
+      ].join(" ")}
+    >
+      <div
+        className={[
+          "flex items-center gap-3 rounded-xl px-4 py-2 shadow-lg border",
+          "bg-zinc-900/95 backdrop-blur",
+          variant === "success" ? "border-emerald-500/40" : "",
+          variant === "error" ? "border-red-500/40" : "",
+          variant === "info" ? "border-zinc-700/60" : "",
+        ].join(" ")}
+      >
+        <span>
+          {variant === "success" ? "✅" : variant === "error" ? "⚠️" : "ℹ️"}
+        </span>
+        <span className="text-sm">{message}</span>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="ml-2 text-xs rounded-md border border-white/10 px-2 py-1 hover:bg-white/10"
           >
-            <div className="flex items-center gap-3">
-              <span
-                className={[
-                  "inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white",
-                  b.type === "success" ? "bg-emerald-500/80" : "",
-                  b.type === "error" ? "bg-red-500/80" : "",
-                  b.type === "info" ? "bg-white/30" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                {b.type === "success" ? "✓" : b.type === "error" ? "!" : "i"}
-              </span>
-              <p className="text-sm">{b.message}</p>
-              <button
-                className="ml-auto text-xs text-zinc-300/80 hover:text-white"
-                onClick={() => hide(b.key)}
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        ))}
+            Dismiss
+          </button>
+        )}
       </div>
     </div>
   );

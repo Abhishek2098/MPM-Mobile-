@@ -1,12 +1,18 @@
 // src/app/admin/page.tsx
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdminServer";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminHome() {
+  // ✅ Guard (awaited) — will redirect to /admin/login if not authed
+  await requireAdmin("/admin");
+
   // ---- counts ----
   const enquiries = await prisma.enquiry.count();
 
-  // Category count is shared by both shapes
+  // Category count (shared by both shapes)
   let categories = 0;
   try {
     categories = await prisma.category.count();
@@ -15,10 +21,10 @@ export default async function AdminHome() {
   // Media count supports either Photo or Image model
   let media = 0;
   try {
-    media = await prisma.photo.count();      // Option B schema
+    media = await prisma.photo.count(); // Option B schema
   } catch {
     try {
-      media = await prisma.image.count();    // Option A schema
+      media = await prisma.image.count(); // Option A schema
     } catch {}
   }
 

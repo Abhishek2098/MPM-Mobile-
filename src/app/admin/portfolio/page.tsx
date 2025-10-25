@@ -2,10 +2,15 @@
 import { prisma } from "@/lib/prisma";
 import CategoryForm from "./CategoryForm";
 import AdminCategoryRow from "./AdminCategoryRow";
+import { requireAdmin } from "@/lib/requireAdminServer";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export default async function AdminPortfolioPage() {
+  // Redirects to /admin/login if missing/invalid admin cookie
+  await requireAdmin("/admin/portfolio");
+
   const cats = await prisma.category.findMany({
     orderBy: { order: "asc" },
     include: { _count: { select: { images: true } } }, // uses your current schema

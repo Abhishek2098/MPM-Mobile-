@@ -1,116 +1,73 @@
-// Edge-safe HMAC (Web Crypto) for signing/verifying a simple admin token
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import crypto from "crypto";
 
-const SECRET = process.env.ADMIN_SESSION_SECRET!;
-const TTL_DAYS = Number(process.env.ADMIN_SESSION_TTL_DAYS ?? "7");
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "Abc@123"; // dev default
+const ADMIN_SECRET =
+  process.env.ADMIN_SECRET || process.env.NEXTAUTH_SECRET || "dev-secret";
 
-const te = new TextEncoder();
-const td = new TextDecoder();
+const COOKIE = "admin_session";
+const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-function base64UrlEncode(bytes: Uint8Array): string {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  // btoa is available in Edge runtime
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+export function checkPassword(input: string) {
+  const a = Buffer.from(input ?? "");
+  const b = Buffer.from(ADMIN_PASSWORD);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function base64UrlDecodeToBytes(b64url: string): Uint8Array {
-  const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64url.length + 3) % 4);
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
+function sign(payload: string) {
+  const h = crypto.createHmac("sha256", ADMIN_SECRET).update(payload).digest("hex");
+  return `${payload}.${h}`;
 }
 
-function base64UrlEncodeString(s: string): string {
-  return base64UrlEncode(te.encode(s));
-}
-function base64UrlDecodeToString(s: string): string {
-  return td.decode(base64UrlDecodeToBytes(s));
-}
+function verify(token?: string | null) {
+  if (!token) return false;
+  const lastDot = token.lastIndexOf(".");
+  if (lastDot < 0) return false;
+  const payload = token.slice(0, lastDot);
+  const sig = token.slice(lastDot + 1);
+  const expected = crypto.createHmac("sha256", ADMIN_SECRET).update(payload).digest("hex");
+  if (sig !== expected) return false;
 
-async function importHmacKey(secret: string): Promise<CryptoKey> {
-  return await crypto.subtle.importKey(
-    "raw",
-    te.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"]
-  );
-}
+  const [type, tsStr] = payload.split(".");
+  if (type !== "admin") return false;
+  const ts = Number(tsStr);
+  if (!Number.isFinite(ts)) return false;
+  if (Date.now() - ts > MAX_AGE * 1000) return false;
 
-async function hmacSha256(key: CryptoKey, data: string): Promise<Uint8Array> {
-  const sig = await crypto.subtle.sign("HMAC", key, te.encode(data));
-  return new Uint8Array(sig);
+  return true;
 }
 
-function timingSafeEqualStr(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let out = 0;
-  for (let i = 0; i < a.length; i++) {
-    out |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return out === 0;
+export function makeAdminToken() {
+  return sign(`admin.${Date.now()}`);
 }
 
-type Payload = { role: "admin"; exp: number };
-
-export async function createAdminToken(): Promise<string> {
-  const exp = Math.floor(Date.now() / 1000) + TTL_DAYS * 24 * 60 * 60;
-  const payload: Payload = { role: "admin", exp };
-  const body = base64UrlEncodeString(JSON.stringify(payload));
-  const key = await importHmacKey(SECRET);
-  const sig = await hmacSha256(key, body);
-  const sigB64 = base64UrlEncode(sig);
-  return `${body}.${sigB64}`;
+export function verifyAdminToken(token?: string | null) {
+  return verify(token);
 }
 
-export async function verifyAdminToken(token?: string | null): Promise<Payload | null> {
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [body, sigB64] = parts;
-
-  const key = await importHmacKey(SECRET);
-  const expectedSig = await hmacSha256(key, body);
-  const expectedSigB64 = base64UrlEncode(expectedSig);
-
-  if (!timingSafeEqualStr(sigB64, expectedSigB64)) return null;
-
-  try {
-    const payload = JSON.parse(base64UrlDecodeToString(body)) as Payload;
-    if (!payload?.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
-    if (payload.role !== "admin") return null;
-    return payload;
-  } catch {
-    return null;
-  }
+export function setAdminCookie(res: NextResponse, token: string) {
+  res.cookies.set(COOKIE, token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: MAX_AGE,
+  });
 }
 
-export function setAdminCookie(resHeaders: Headers, token: string) {
-  const maxAge = TTL_DAYS * 24 * 60 * 60;
-  const cookie = [
-    `admin_session=${token}`,
-    `Path=/`,
-    `HttpOnly`,
-    `SameSite=Lax`,
-    process.env.NODE_ENV === "production" ? `Secure` : ``,
-    `Max-Age=${maxAge}`,
-  ]
-    .filter(Boolean)
-    .join("; ");
-  resHeaders.append("Set-Cookie", cookie);
+export function clearAdminCookie(res: NextResponse) {
+  res.cookies.set(COOKIE, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
 }
 
-export function clearAdminCookie(resHeaders: Headers) {
-  const cookie = [
-    `admin_session=`,
-    `Path=/`,
-    `HttpOnly`,
-    `SameSite=Lax`,
-    process.env.NODE_ENV === "production" ? `Secure` : ``,
-    `Max-Age=0`,
-  ]
-    .filter(Boolean)
-    .join("; ");
-  resHeaders.append("Set-Cookie", cookie);
+export async function hasAdminSession() {
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value ?? null;
+  return verify(token);
 }
